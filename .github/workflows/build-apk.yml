@@ -1,0 +1,51 @@
+
+name: Build Local NS Bites APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Extract project
+        run: |
+          unzip -q local_ns_bites_starter.zip -d workspace
+
+      - name: Prepare Flutter project
+        working-directory: workspace/local_ns_bites_starter
+        run: |
+          flutter create . --platforms=android,web
+          flutter pub get
+
+      - name: Build APK
+        working-directory: workspace/local_ns_bites_starter
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Local-NS-Bites-APK
+          path: workspace/local_ns_bites_starter/build/app/outputs/flutter-apk/app-release.apk
